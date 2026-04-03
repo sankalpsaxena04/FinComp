@@ -7,16 +7,24 @@ plugins {
 
 android {
     namespace = "com.sandev.fincomp"
-    compileSdk = 35
+    compileSdk =36
 
     defaultConfig {
         applicationId = "com.sandev.fincomp"
-        minSdk = 24
-        targetSdk = 35
+        minSdk = 26
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    sourceSets {
+        getByName("debug") {
+            kotlin.srcDir("build/generated/ksp/debug/kotlin")
+        }
+        getByName("release") {
+            kotlin.srcDir("build/generated/ksp/release/kotlin")
+        }
     }
 
     buildTypes {

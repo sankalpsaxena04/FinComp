@@ -1,0 +1,12 @@
+package com.sandev.fincomp.ui.home
+
+import com.sandev.fincomp.domain.model.Transaction
+
+data class HomeUiState(
+    val balance: Double = 0.0,
+    val income: Double = 0.0,
+    val expenses: Double = 0.0,
+    val streak: Int = 0,
+    val recentTransactions: List<Transaction> = emptyList(),
+    val dailyLimit: Double = 50.0 // Default limit for the streak
+)
