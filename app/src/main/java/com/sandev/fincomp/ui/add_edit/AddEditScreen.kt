@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -27,6 +28,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,9 +61,17 @@ fun AddEditScreen(
 
     if (showDatePicker) {
         val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = state.date.toInstant().toEpochMilli()
+            initialSelectedDateMillis = state.date.toInstant().toEpochMilli(),
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    return utcTimeMillis <= System.currentTimeMillis()
+                }
+
+                override fun isSelectableYear(year: Int): Boolean {
+                    return year <= Calendar.getInstance().get(Calendar.YEAR)
+                }
+            }
         )
-        
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
@@ -118,7 +128,6 @@ fun AddEditScreen(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Amount Input - Large and Center
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -132,7 +141,7 @@ fun AddEditScreen(
                 TextField(
                     value = state.amount,
                     onValueChange = { viewModel.onEvent(AddEditUiEvent.AmountChanged(it)) },
-                    placeholder = { Text("0.00", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)) },
+                    placeholder = { Text(" 0.00", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)) },
                     modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
@@ -144,7 +153,6 @@ fun AddEditScreen(
                     },
                     textStyle = MaterialTheme.typography.headlineLarge.copy(
                         fontWeight = FontWeight.Bold,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         fontSize = 40.sp
                     ),
                     colors = TextFieldDefaults.colors(
@@ -156,7 +164,6 @@ fun AddEditScreen(
                 )
             }
 
-            // Type Selector (Income/Expense) - Custom look
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -202,14 +209,12 @@ fun AddEditScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Details Section
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(20.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // Date
                     DetailItem(
                         icon = Icons.Default.DateRange,
                         label = "Date",
@@ -219,7 +224,6 @@ fun AddEditScreen(
                     
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     
-                    // Category
                     OutlinedTextField(
                         value = state.category,
                         onValueChange = { viewModel.onEvent(AddEditUiEvent.CategoryChanged(it)) },
@@ -287,7 +291,7 @@ fun AddEditScreen(
 
 @Composable
 fun DetailItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     label: String,
     value: String,
     onClick: () -> Unit

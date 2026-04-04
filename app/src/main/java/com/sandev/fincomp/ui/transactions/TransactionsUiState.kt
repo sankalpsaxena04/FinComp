@@ -7,5 +7,6 @@ data class TransactionsUiState(
     val transactions: List<Transaction> = emptyList(),
     val searchQuery: String = "",
     val filterType: TransactionType? = null,
-    val isSearchVisible: Boolean = false
+    val isSearchVisible: Boolean = false,
+    val transactionToDelete: Transaction? = null
 )

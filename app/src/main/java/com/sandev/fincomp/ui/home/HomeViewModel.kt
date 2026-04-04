@@ -2,6 +2,7 @@ package com.sandev.fincomp.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sandev.fincomp.domain.model.Transaction
 import com.sandev.fincomp.domain.repository.TransactionRepository
 import com.sandev.fincomp.domain.usecase.CalculateStreakUseCase
 import com.sandev.fincomp.domain.usecase.GetTransactionsUseCase
@@ -23,11 +24,8 @@ class HomeViewModel @Inject constructor(
     private val _showWalkthrough = MutableStateFlow(false)
 
     init {
-        // Check if first time user (simplified for this example, usually inject a PreferenceManager)
-        // In a real pro app, we'd use a DataStore/SharedPreferences wrapper
         viewModelScope.launch {
-            // Simulate checking shared prefs
-            _showWalkthrough.value = true 
+            _showWalkthrough.value = true
         }
     }
 
@@ -42,7 +40,7 @@ class HomeViewModel @Inject constructor(
     ) { params ->
         val income = params[0] as Double
         val expense = params[1] as Double
-        val transactions = params[2] as List<com.sandev.fincomp.domain.model.Transaction>
+        val transactions = params[2] as List<Transaction>
         val limit = params[3] as Double
         val showWalk = params[4] as Boolean
         val step = params[5] as Int

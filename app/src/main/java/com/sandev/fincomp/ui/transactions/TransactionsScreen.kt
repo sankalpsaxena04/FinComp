@@ -1,6 +1,5 @@
 package com.sandev.fincomp.ui.transactions
 
-import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,7 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.sandev.fincomp.domain.model.Transaction
 import com.sandev.fincomp.domain.model.TransactionType
 import com.sandev.fincomp.ui.home.components.TransactionItem
 
@@ -33,6 +30,28 @@ fun TransactionsScreen(
     viewModel: TransactionsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+
+    if (state.transactionToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { viewModel.onEvent(TransactionsUiEvent.DismissDeleteDialog) },
+            title = { Text("Delete Transaction") },
+            text = { Text("Are you sure you want to delete this transaction? This action cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = { viewModel.onEvent(TransactionsUiEvent.ConfirmDeleteTransaction) }
+                ) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { viewModel.onEvent(TransactionsUiEvent.DismissDeleteDialog) }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -81,7 +100,6 @@ fun TransactionsScreen(
                 .padding(paddingValues)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            // Filter Chips
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -122,7 +140,8 @@ fun TransactionsScreen(
                     key = { it.id ?: 0L }
                 ) { transaction ->
                     SwipeToDeleteContainer(
-                        onDelete = { viewModel.onEvent(TransactionsUiEvent.DeleteTransaction(transaction)) }
+                        onDelete = { viewModel.onEvent(TransactionsUiEvent.SelectTransactionToDelete(transaction)) },
+                        isDeleted = state.transactionToDelete == null
                     ) {
                         Card(
                             onClick = { transaction.id?.let { onTransactionClick(it) } },
@@ -139,7 +158,7 @@ fun TransactionsScreen(
                         }
                     }
                 }
-                
+
                 item {
                     Spacer(modifier = Modifier.height(20.dp))
                 }
@@ -152,18 +171,25 @@ fun TransactionsScreen(
 @Composable
 fun SwipeToDeleteContainer(
     onDelete: () -> Unit,
+    isDeleted: Boolean,
     content: @Composable () -> Unit
 ) {
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = {
             if (it == SwipeToDismissBoxValue.EndToStart) {
                 onDelete()
-                true
+                false
             } else {
                 false
             }
         }
     )
+
+    LaunchedEffect(isDeleted) {
+        if (isDeleted && dismissState.currentValue != SwipeToDismissBoxValue.Settled) {
+            dismissState.reset()
+        }
+    }
 
     SwipeToDismissBox(
         state = dismissState,

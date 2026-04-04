@@ -1,26 +1,59 @@
 package com.sandev.fincomp.ui.home
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.Canvas
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateOffsetAsState
+import androidx.compose.animation.core.animateSizeAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.graphicsLayer
@@ -28,7 +61,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.zIndex
@@ -36,7 +68,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.sandev.fincomp.ui.home.components.BalanceCard
 import com.sandev.fincomp.ui.home.components.RecentTransactionsList
 import com.sandev.fincomp.ui.home.components.StreakWidget
-import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,20 +75,19 @@ fun HomeScreen(
     onAddTransactionClick: () -> Unit,
     onViewAllTransactionsClick: () -> Unit,
     onInsightsClick: () -> Unit,
-    viewModel: HomeViewModel = hiltViewModel()
+    viewModel: HomeViewModel=hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
     
-    // Phase-aware layout: track positions for walkthrough
-    var insightsIconPosition by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
-    var insightsIconSize by remember { mutableStateOf(androidx.compose.ui.geometry.Size.Zero) }
+    var insightsIconPosition by remember { mutableStateOf(Offset.Zero) }
+    var insightsIconSize by remember { mutableStateOf(Size.Zero) }
     
-    var viewAllPosition by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
-    var viewAllSize by remember { mutableStateOf(androidx.compose.ui.geometry.Size.Zero) }
+    var viewAllPosition by remember { mutableStateOf(Offset.Zero) }
+    var viewAllSize by remember { mutableStateOf(Size.Zero) }
     
-    var fabPosition by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
-    var fabSize by remember { mutableStateOf(androidx.compose.ui.geometry.Size.Zero) }
+    var fabPosition by remember { mutableStateOf(Offset.Zero) }
+    var fabSize by remember { mutableStateOf(Size.Zero) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -114,7 +144,6 @@ fun HomeScreen(
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
                 
-                // Animation phase: entrance animation for balance card
                 AnimatedVisibility(
                     visible = true,
                     enter = fadeIn(animationSpec = tween(1000)) + expandVertically()
@@ -151,7 +180,6 @@ fun HomeScreen(
             }
         }
 
-        // Walkthrough Overlay Layer
         if (state.shouldShowWalkthrough) {
             WalkthroughOverlay(
                 step = state.currentWalkthroughStep,
@@ -171,19 +199,19 @@ fun HomeScreen(
 @Composable
 fun WalkthroughOverlay(
     step: Int,
-    insightsPos: androidx.compose.ui.geometry.Offset,
-    insightsSize: androidx.compose.ui.geometry.Size,
-    viewAllPos: androidx.compose.ui.geometry.Offset,
-    viewAllSize: androidx.compose.ui.geometry.Size,
-    fabPos: androidx.compose.ui.geometry.Offset,
-    fabSize: androidx.compose.ui.geometry.Size,
+    insightsPos: Offset,
+    insightsSize: Size,
+    viewAllPos: Offset,
+    viewAllSize:Size,
+    fabPos: Offset,
+    fabSize:Size,
     onNext: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val highlightPos by animateOffsetAsState(
         targetValue = when(step) {
             0 -> insightsPos
-            1 -> viewAllPos.copy(x = viewAllPos.x + viewAllSize.width * 0.7f, y = viewAllPos.y + 10.dp.value)
+            1 -> viewAllPos
             else -> fabPos
         },
         animationSpec = spring(stiffness = Spring.StiffnessLow),
@@ -193,7 +221,7 @@ fun WalkthroughOverlay(
     val highlightSize by animateSizeAsState(
         targetValue = when(step) {
             0 -> insightsSize
-            1 -> androidx.compose.ui.geometry.Size(100.dp.value, 40.dp.value)
+            1 -> viewAllSize
             else -> fabSize
         },
         animationSpec = spring(stiffness = Spring.StiffnessLow),
@@ -218,7 +246,6 @@ fun WalkthroughOverlay(
             .clickable(enabled = false) { }
             .background(Color.Transparent)
             .drawBehind {
-                // Drawing Phase: Create a spotlight effect with a hole
                 val spotlightPath = Path().apply {
                     addRect(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height))
                 }
@@ -249,9 +276,8 @@ fun WalkthroughOverlay(
     ) {
         Column(
             modifier = Modifier
-                .align(Alignment.Center)
-                .padding(32.dp)
-                // Avoid drawing phase overhead by using graphicsLayer for alpha if we wanted to animate it
+                .align(if(step!=1)Alignment.Center else Alignment.TopCenter )
+                .padding(48.dp)
                 .graphicsLayer {
                     alpha = 1f
                 },

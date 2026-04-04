@@ -18,13 +18,15 @@ class TransactionsViewModel @Inject constructor(
     private val _searchQuery = MutableStateFlow("")
     private val _filterType = MutableStateFlow<com.sandev.fincomp.domain.model.TransactionType?>(null)
     private val _isSearchVisible = MutableStateFlow(false)
+    private val _transactionToDelete = MutableStateFlow<com.sandev.fincomp.domain.model.Transaction?>(null)
 
     val uiState: StateFlow<TransactionsUiState> = combine(
         getTransactionsUseCase(),
         _searchQuery,
         _filterType,
-        _isSearchVisible
-    ) { transactions, query, filter, isSearchVisible ->
+        _isSearchVisible,
+        _transactionToDelete
+    ) { transactions, query, filter, isSearchVisible, transactionToDelete ->
         val filteredTransactions = transactions.filter { transaction ->
             val matchesQuery = transaction.category.contains(query, ignoreCase = true) ||
                     transaction.note.contains(query, ignoreCase = true)
@@ -35,7 +37,8 @@ class TransactionsViewModel @Inject constructor(
             transactions = filteredTransactions,
             searchQuery = query,
             filterType = filter,
-            isSearchVisible = isSearchVisible
+            isSearchVisible = isSearchVisible,
+            transactionToDelete = transactionToDelete
         )
     }.stateIn(
         scope = viewModelScope,
@@ -51,10 +54,19 @@ class TransactionsViewModel @Inject constructor(
             is TransactionsUiEvent.FilterTypeChanged -> {
                 _filterType.value = event.type
             }
-            is TransactionsUiEvent.DeleteTransaction -> {
-                viewModelScope.launch {
-                    deleteTransactionUseCase(event.transaction)
+            is TransactionsUiEvent.SelectTransactionToDelete -> {
+                _transactionToDelete.value = event.transaction
+            }
+            is TransactionsUiEvent.ConfirmDeleteTransaction -> {
+                _transactionToDelete.value?.let { transaction ->
+                    viewModelScope.launch {
+                        deleteTransactionUseCase(transaction)
+                        _transactionToDelete.value = null
+                    }
                 }
+            }
+            is TransactionsUiEvent.DismissDeleteDialog -> {
+                _transactionToDelete.value = null
             }
             TransactionsUiEvent.ToggleSearchVisibility -> {
                 _isSearchVisible.value = !_isSearchVisible.value
