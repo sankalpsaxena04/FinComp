@@ -27,7 +27,7 @@ import com.sandev.fincomp.ui.home.components.TransactionItem
 fun TransactionsScreen(
     onBackClick: () -> Unit,
     onTransactionClick: (Long) -> Unit,
-    viewModel: TransactionsViewModel = hiltViewModel()
+    viewModel: TransactionsViewModel
 ) {
     val state by viewModel.uiState.collectAsState()
 

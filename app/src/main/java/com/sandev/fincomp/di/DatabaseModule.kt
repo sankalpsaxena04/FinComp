@@ -22,7 +22,9 @@ object DatabaseModule {
             context,
             AppDatabase::class.java,
             AppDatabase.DATABASE_NAME
-        ).build()
+        )
+        .addCallback(AppDatabase.getCallback())
+        .build()
     }
 
     @Provides

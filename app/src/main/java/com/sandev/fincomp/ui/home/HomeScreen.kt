@@ -51,7 +51,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -75,7 +77,7 @@ fun HomeScreen(
     onAddTransactionClick: () -> Unit,
     onViewAllTransactionsClick: () -> Unit,
     onInsightsClick: () -> Unit,
-    viewModel: HomeViewModel=hiltViewModel()
+    viewModel: HomeViewModel
 ) {
     val state by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
@@ -247,37 +249,37 @@ fun WalkthroughOverlay(
             .background(Color.Transparent)
             .drawBehind {
                 val spotlightPath = Path().apply {
-                    addRect(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height))
+                    addRect(Rect(0f, 0f, size.width, size.height))
                 }
-                
+
                 val holePath = Path().apply {
                     addRoundRect(
                         androidx.compose.ui.geometry.RoundRect(
-                            rect = androidx.compose.ui.geometry.Rect(
+                            rect = Rect(
                                 offset = highlightPos.copy(
                                     x = highlightPos.x - (highlightSize.width * (pulseScale - 1f) / 2f),
                                     y = highlightPos.y - (highlightSize.height * (pulseScale - 1f) / 2f)
                                 ),
                                 size = highlightSize * pulseScale
                             ),
-                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx())
+                            cornerRadius = CornerRadius(12.dp.toPx())
                         )
                     )
                 }
-                
+
                 val combinedPath = Path.combine(
                     PathOperation.Difference,
                     spotlightPath,
                     holePath
                 )
-                
+
                 drawPath(combinedPath, Color.Black.copy(alpha = 0.8f))
             }
     ) {
         Column(
             modifier = Modifier
-                .align(if(step!=1)Alignment.Center else Alignment.TopCenter )
-                .padding(48.dp)
+                .align( Alignment.Center)
+                .padding(if (step != 1)48.dp else 64.dp)
                 .graphicsLayer {
                     alpha = 1f
                 },

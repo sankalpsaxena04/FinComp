@@ -2,6 +2,7 @@ package com.sandev.fincomp.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sandev.fincomp.data.local.PreferencesManager
 import com.sandev.fincomp.domain.model.Transaction
 import com.sandev.fincomp.domain.repository.TransactionRepository
 import com.sandev.fincomp.domain.usecase.CalculateStreakUseCase
@@ -16,7 +17,8 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val getTransactionsUseCase: GetTransactionsUseCase,
     private val calculateStreakUseCase: CalculateStreakUseCase,
-    private val repository: TransactionRepository
+    private val repository: TransactionRepository,
+    private val preferencesManager: PreferencesManager
 ) : ViewModel() {
 
     private val _dailyLimit = MutableStateFlow(50.0)
@@ -25,7 +27,9 @@ class HomeViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            _showWalkthrough.value = true
+            preferencesManager.hasCompletedWalkthrough.take(1).collect { completed ->
+                _showWalkthrough.value = !completed
+            }
         }
     }
 
@@ -74,12 +78,17 @@ class HomeViewModel @Inject constructor(
                     _walkthroughStep.value += 1
                 } else {
                     _showWalkthrough.value = false
+                    viewModelScope.launch {
+                        preferencesManager.updateWalkthroughCompleted(true)
+                    }
                 }
             }
             HomeUiEvent.DismissWalkthrough -> {
                 _showWalkthrough.value = false
+                viewModelScope.launch {
+                    preferencesManager.updateWalkthroughCompleted(true)
+                }
             }
-            else -> {}
         }
     }
 }

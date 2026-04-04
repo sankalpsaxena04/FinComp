@@ -35,7 +35,7 @@ import java.util.Calendar
 fun AddEditScreen(
     onBackClick: () -> Unit,
     onSaveSuccess: () -> Unit,
-    viewModel: AddEditViewModel = hiltViewModel()
+    viewModel: AddEditViewModel
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }

@@ -1,14 +1,11 @@
 package com.sandev.fincomp.ui.home.components
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.CallReceived
-import androidx.compose.material.icons.filled.CallMade
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.CallMade
+import androidx.compose.material.icons.automirrored.filled.CallReceived
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,7 +51,7 @@ fun RecentTransactionsList(
             ) {
                 Text(text = "View All")
                 Icon(
-                    imageVector = Icons.Default.ArrowForward,
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp)
                 )
@@ -78,10 +75,9 @@ fun RecentTransactionsList(
             }
         } else {
             transactions.forEachIndexed { index, transaction ->
-                // Pro tip: Use AnimatedVisibility or custom graphicsLayer animations for list entries
                 val itemVisible = remember { mutableStateOf(false) }
                 LaunchedEffect(Unit) {
-                    kotlinx.coroutines.delay(index * 100L)
+                    delay(index * 100L)
                     itemVisible.value = true
                 }
                 
@@ -115,8 +111,7 @@ fun TransactionItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         val isExpense = transaction.type == TransactionType.EXPENSE
-        val icon = if (isExpense) Icons.Default.CallMade else Icons.Default.CallReceived
-        // More subtle red/green
+        val icon = if (isExpense) Icons.AutoMirrored.Filled.CallMade else Icons.AutoMirrored.Filled.CallReceived
         val statusColor = if (isExpense) Color(0xFFE57373) else Color(0xFF81C784)
         
         Surface(
