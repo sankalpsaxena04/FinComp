@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.foundation.Canvas
 import kotlin.math.abs
 import java.util.Locale
 
@@ -274,7 +274,7 @@ fun LineGraph(
     val color = MaterialTheme.colorScheme.primary
     val labelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
     
-    androidx.compose.foundation.Canvas(modifier = modifier) {
+    Canvas(modifier = modifier) {
         val width = size.width
         val height = size.height
         val spacing = width / (data.size - 1)
@@ -285,7 +285,6 @@ fun LineGraph(
             Offset(x, y)
         }
 
-        // Draw background path
         val fillPath = Path().apply {
             moveTo(0f, height)
             points.forEach { lineTo(it.x, it.y) }
@@ -300,7 +299,6 @@ fun LineGraph(
             )
         )
 
-        // Draw main line
         val path = Path().apply {
             moveTo(points.first().x, points.first().y)
             for (i in 1 until points.size) {
@@ -314,15 +312,13 @@ fun LineGraph(
             style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
         )
 
-        // Draw points and labels
-        points.forEachIndexed { index, point ->
+         points.forEachIndexed { index, point ->
             drawCircle(
                 color = color,
                 radius = 4.dp.toPx(),
                 center = point
             )
             
-            // Labels (Days)
             drawContext.canvas.nativeCanvas.drawText(
                 data[index].first,
                 point.x,

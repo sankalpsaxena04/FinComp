@@ -24,7 +24,6 @@ class InsightsViewModel @Inject constructor(
                 .groupBy { it.category }
                 .mapValues { entry -> entry.value.sumOf { it.amount } }
 
-            // Calculate daily expenses for the last 7 days
             val dailyExpenses = (0..6).reversed().map { daysAgo ->
                 val date = LocalDate.now().minusDays(daysAgo.toLong())
                 val amount = expenses
@@ -36,7 +35,6 @@ class InsightsViewModel @Inject constructor(
             val totalExpense = expenses.sumOf { it.amount }
             val totalIncome = income.sumOf { it.amount }
 
-            // Calculate week-over-week comparison
             val now = LocalDate.now()
             val thisWeekStart = now.minusDays(now.dayOfWeek.value.toLong() - 1)
             val lastWeekStart = thisWeekStart.minusWeeks(1)

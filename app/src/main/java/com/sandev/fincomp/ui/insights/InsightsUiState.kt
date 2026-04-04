@@ -5,6 +5,6 @@ data class InsightsUiState(
     val dailyExpenses: List<Pair<String, Double>> = emptyList(),
     val totalExpense: Double = 0.0,
     val totalIncome: Double = 0.0,
-    val weekOverWeekComparison: Double = 0.0, // Percentage change
+    val weekOverWeekComparison: Double = 0.0,
     val isLoading: Boolean = false
 )
