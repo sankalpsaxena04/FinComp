@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
@@ -15,7 +16,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.sandev.fincomp.domain.model.Transaction
@@ -39,22 +42,18 @@ fun TransactionsScreen(
                         TextField(
                             value = state.searchQuery,
                             onValueChange = { viewModel.onEvent(TransactionsUiEvent.SearchQueryChanged(it)) },
-                            placeholder = { Text("Search category or note...") },
+                            placeholder = { Text("Search transactions...") },
                             modifier = Modifier.fillMaxWidth(),
                             colors = TextFieldDefaults.colors(
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent,
-                                disabledContainerColor = Color.Transparent,
-                                errorContainerColor = Color.Transparent,
                                 focusedIndicatorColor = Color.Transparent,
-                                unfocusedIndicatorColor = Color.Transparent,
-                                disabledIndicatorColor = Color.Transparent,
-                                errorIndicatorColor = Color.Transparent
+                                unfocusedIndicatorColor = Color.Transparent
                             ),
                             singleLine = true
                         )
                     } else {
-                        Text("Transactions")
+                        Text("Transactions", fontWeight = FontWeight.SemiBold)
                     }
                 },
                 navigationIcon = {
@@ -69,7 +68,10 @@ fun TransactionsScreen(
                             contentDescription = "Search"
                         )
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                )
             )
         }
     ) { paddingValues ->
@@ -77,6 +79,7 @@ fun TransactionsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .background(MaterialTheme.colorScheme.background)
         ) {
             // Filter Chips
             Row(
@@ -85,21 +88,28 @@ fun TransactionsScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilterChip(
-                    selected = state.filterType == null,
-                    onClick = { viewModel.onEvent(TransactionsUiEvent.FilterTypeChanged(null)) },
-                    label = { Text("All") }
-                )
-                FilterChip(
-                    selected = state.filterType == TransactionType.EXPENSE,
-                    onClick = { viewModel.onEvent(TransactionsUiEvent.FilterTypeChanged(TransactionType.EXPENSE)) },
-                    label = { Text("Expenses") }
-                )
-                FilterChip(
-                    selected = state.filterType == TransactionType.INCOME,
-                    onClick = { viewModel.onEvent(TransactionsUiEvent.FilterTypeChanged(TransactionType.INCOME)) },
-                    label = { Text("Income") }
-                )
+                listOf(
+                    null to "All",
+                    TransactionType.EXPENSE to "Expenses",
+                    TransactionType.INCOME to "Income"
+                ).forEach { (type, label) ->
+                    FilterChip(
+                        selected = state.filterType == type,
+                        onClick = { viewModel.onEvent(TransactionsUiEvent.FilterTypeChanged(type)) },
+                        label = { Text(label) },
+                        shape = RoundedCornerShape(20.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = state.filterType == type,
+                            borderColor = MaterialTheme.colorScheme.outlineVariant,
+                            selectedBorderColor = Color.Transparent
+                        )
+                    )
+                }
             }
 
             LazyColumn(
@@ -114,10 +124,13 @@ fun TransactionsScreen(
                     SwipeToDeleteContainer(
                         onDelete = { viewModel.onEvent(TransactionsUiEvent.DeleteTransaction(transaction)) }
                     ) {
-                        Surface(
+                        Card(
                             onClick = { transaction.id?.let { onTransactionClick(it) } },
-                            shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface
+                            ),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
                             TransactionItem(
                                 transaction = transaction,
@@ -125,6 +138,10 @@ fun TransactionsScreen(
                             )
                         }
                     }
+                }
+                
+                item {
+                    Spacer(modifier = Modifier.height(20.dp))
                 }
             }
         }
@@ -153,14 +170,15 @@ fun SwipeToDeleteContainer(
         enableDismissFromStartToEnd = false,
         backgroundContent = {
             val color = if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
-                MaterialTheme.colorScheme.errorContainer
+                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.8f)
             } else {
                 Color.Transparent
             }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(color, MaterialTheme.shapes.medium)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(color)
                     .padding(horizontal = 20.dp),
                 contentAlignment = Alignment.CenterEnd
             ) {

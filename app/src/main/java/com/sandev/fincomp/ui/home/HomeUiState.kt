@@ -8,5 +8,7 @@ data class HomeUiState(
     val expenses: Double = 0.0,
     val streak: Int = 0,
     val recentTransactions: List<Transaction> = emptyList(),
-    val dailyLimit: Double = 50.0 // Default limit for the streak
+    val dailyLimit: Double = 50.0,
+    val shouldShowWalkthrough: Boolean = false,
+    val currentWalkthroughStep: Int = 0
 )

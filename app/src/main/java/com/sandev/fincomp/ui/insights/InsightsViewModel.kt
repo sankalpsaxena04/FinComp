@@ -24,6 +24,15 @@ class InsightsViewModel @Inject constructor(
                 .groupBy { it.category }
                 .mapValues { entry -> entry.value.sumOf { it.amount } }
 
+            // Calculate daily expenses for the last 7 days
+            val dailyExpenses = (0..6).reversed().map { daysAgo ->
+                val date = LocalDate.now().minusDays(daysAgo.toLong())
+                val amount = expenses
+                    .filter { it.date.toLocalDate() == date }
+                    .sumOf { it.amount }
+                date.dayOfWeek.name.take(3) to amount
+            }
+
             val totalExpense = expenses.sumOf { it.amount }
             val totalIncome = income.sumOf { it.amount }
 
@@ -51,6 +60,7 @@ class InsightsViewModel @Inject constructor(
 
             InsightsUiState(
                 categoryTotals = categoryTotals,
+                dailyExpenses = dailyExpenses,
                 totalExpense = totalExpense,
                 totalIncome = totalIncome,
                 weekOverWeekComparison = percentageChange,

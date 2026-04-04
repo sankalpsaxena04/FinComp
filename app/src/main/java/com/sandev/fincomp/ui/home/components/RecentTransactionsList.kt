@@ -8,15 +8,23 @@ import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CallReceived
 import androidx.compose.material.icons.filled.CallMade
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import com.sandev.fincomp.domain.model.Transaction
 import com.sandev.fincomp.domain.model.TransactionType
+import kotlinx.coroutines.delay
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -24,7 +32,8 @@ import java.util.Locale
 fun RecentTransactionsList(
     transactions: List<Transaction>,
     onViewAllClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onViewAllPositioned: (androidx.compose.ui.geometry.Offset, androidx.compose.ui.geometry.Size) -> Unit = { _, _ -> }
 ) {
     Column(modifier = modifier) {
         Row(
@@ -37,7 +46,12 @@ fun RecentTransactionsList(
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
-            TextButton(onClick = onViewAllClick) {
+            TextButton(
+                onClick = onViewAllClick,
+                modifier = Modifier.onGloballyPositioned { 
+                    onViewAllPositioned(it.positionInRoot(), it.size.toSize())
+                }
+            ) {
                 Text(text = "View All")
                 Icon(
                     imageVector = Icons.Default.ArrowForward,
@@ -63,13 +77,27 @@ fun RecentTransactionsList(
                 )
             }
         } else {
-            transactions.forEach { transaction ->
-                TransactionItem(transaction = transaction)
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant
-                )
+            transactions.forEachIndexed { index, transaction ->
+                // Pro tip: Use AnimatedVisibility or custom graphicsLayer animations for list entries
+                val itemVisible = remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    kotlinx.coroutines.delay(index * 100L)
+                    itemVisible.value = true
+                }
+                
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = itemVisible.value,
+                    enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInHorizontally()
+                ) {
+                    Column {
+                        TransactionItem(transaction = transaction)
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            thickness = 0.5.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                    }
+                }
             }
         }
     }
@@ -83,25 +111,26 @@ fun TransactionItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val isExpense = transaction.type == TransactionType.EXPENSE
         val icon = if (isExpense) Icons.Default.CallMade else Icons.Default.CallReceived
-        val iconColor = if (isExpense) Color(0xFFF44336) else Color(0xFF4CAF50)
+        // More subtle red/green
+        val statusColor = if (isExpense) Color(0xFFE57373) else Color(0xFF81C784)
         
         Surface(
-            shape = MaterialTheme.shapes.medium,
-            color = iconColor.copy(alpha = 0.1f),
-            modifier = Modifier.size(48.dp)
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            modifier = Modifier.size(44.dp)
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = iconColor,
+                tint = statusColor,
                 modifier = Modifier
-                    .padding(12.dp)
-                    .size(24.dp)
+                    .padding(10.dp)
+                    .size(20.dp)
             )
         }
         
@@ -111,20 +140,21 @@ fun TransactionItem(
             Text(
                 text = transaction.category,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = transaction.date.format(DateTimeFormatter.ofPattern("MMM dd, yyyy")),
+                text = transaction.date.format(DateTimeFormatter.ofPattern("MMM dd")),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
             )
         }
         
         Text(
-            text = String.format(Locale.getDefault(), "%s$%.2f", if (isExpense) "-" else "+", transaction.amount),
+            text = String.format(Locale.getDefault(), "%s₹%.2f", if (isExpense) "-" else "+", transaction.amount),
             style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Bold,
-            color = iconColor
+            fontWeight = FontWeight.SemiBold,
+            color = if (isExpense) MaterialTheme.colorScheme.onSurface else statusColor
         )
     }
 }

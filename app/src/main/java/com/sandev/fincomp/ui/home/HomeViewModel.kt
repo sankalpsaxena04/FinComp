@@ -8,6 +8,7 @@ import com.sandev.fincomp.domain.usecase.GetTransactionsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -18,29 +19,46 @@ class HomeViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _dailyLimit = MutableStateFlow(50.0)
+    private val _walkthroughStep = MutableStateFlow(0)
+    private val _showWalkthrough = MutableStateFlow(false)
+
+    init {
+        // Check if first time user (simplified for this example, usually inject a PreferenceManager)
+        // In a real pro app, we'd use a DataStore/SharedPreferences wrapper
+        viewModelScope.launch {
+            // Simulate checking shared prefs
+            _showWalkthrough.value = true 
+        }
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<HomeUiState> = combine(
         repository.getTotalIncome(),
         repository.getTotalExpense(),
         getTransactionsUseCase(),
-        _dailyLimit
-    ) { income, expense, transactions, limit ->
-        // Create a tuple of the basics
-        val basics = Triple(income, expense, transactions)
-        basics to limit
-    }.flatMapLatest { (basics, limit) ->
-        // Use flatMapLatest to switch to a new streak flow whenever basics or limit change
-        calculateStreakUseCase(limit).map { streak ->
-            val (income, expense, transactions) = basics
-            HomeUiState(
-                balance = income - expense,
-                income = income,
-                expenses = expense,
-                recentTransactions = transactions.take(5),
-                streak = streak,
-                dailyLimit = limit
-            )
+        _dailyLimit,
+        _showWalkthrough,
+        _walkthroughStep
+    ) { params ->
+        val income = params[0] as Double
+        val expense = params[1] as Double
+        val transactions = params[2] as List<com.sandev.fincomp.domain.model.Transaction>
+        val limit = params[3] as Double
+        val showWalk = params[4] as Boolean
+        val step = params[5] as Int
+
+        HomeUiState(
+            balance = income - expense,
+            income = income,
+            expenses = expense,
+            recentTransactions = transactions.take(5),
+            dailyLimit = limit,
+            shouldShowWalkthrough = showWalk,
+            currentWalkthroughStep = step
+        )
+    }.flatMapLatest { state ->
+        calculateStreakUseCase(state.dailyLimit).map { streak ->
+            state.copy(streak = streak)
         }
     }.stateIn(
         scope = viewModelScope,
@@ -53,12 +71,17 @@ class HomeViewModel @Inject constructor(
             is HomeUiEvent.UpdateDailyLimit -> {
                 _dailyLimit.value = event.newLimit
             }
-            HomeUiEvent.AddTransactionClicked -> {
-                // Handled via navigation in UI
+            HomeUiEvent.NextWalkthroughStep -> {
+                if (_walkthroughStep.value < 2) {
+                    _walkthroughStep.value += 1
+                } else {
+                    _showWalkthrough.value = false
+                }
             }
-            HomeUiEvent.ViewAllTransactionsClicked -> {
-                // Handled via navigation in UI
+            HomeUiEvent.DismissWalkthrough -> {
+                _showWalkthrough.value = false
             }
+            else -> {}
         }
     }
 }
