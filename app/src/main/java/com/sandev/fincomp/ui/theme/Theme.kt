@@ -1,5 +1,6 @@
 package com.sandev.fincomp.ui.theme
 
+import androidx.compose.ui.graphics.Color
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -15,8 +16,8 @@ private val DarkColorScheme = darkColorScheme(
     primary = White,
     secondary = Grey300,
     tertiary = SubtleIndigo,
-    background = Black,
-    surface = DeepGrey,
+    background = DarkBg,
+    surface = SurfaceDark,
     onPrimary = Black,
     onSecondary = Black,
     onTertiary = Black,
@@ -30,14 +31,14 @@ private val LightColorScheme = lightColorScheme(
     primary = Black,
     secondary = Grey700,
     tertiary = SubtleBlue,
-    background = White,
-    surface = Grey50,
+    background = LightBg,
+    surface = PureWhite,
     onPrimary = White,
     onSecondary = White,
     onTertiary = Black,
     onBackground = Black,
     onSurface = Black,
-    surfaceVariant = Grey200,
+    surfaceVariant = SoftBorder,
     onSurfaceVariant = Grey700
 )
 

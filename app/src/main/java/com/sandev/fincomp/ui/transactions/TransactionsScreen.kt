@@ -143,19 +143,22 @@ fun TransactionsScreen(
                         onDelete = { viewModel.onEvent(TransactionsUiEvent.SelectTransactionToDelete(transaction)) },
                         isDeleted = state.transactionToDelete == null
                     ) {
-                        Card(
-                            onClick = { transaction.id?.let { onTransactionClick(it) } },
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surface
-                            ),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                        ) {
-                            TransactionItem(
-                                transaction = transaction,
-                                modifier = Modifier.padding(12.dp)
-                            )
-                        }
+                    Card(
+                        onClick = { transaction.id?.let { onTransactionClick(it) } },
+                        shape = RoundedCornerShape(24.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                    ) {
+                        TransactionItem(
+                            transaction = transaction,
+                            modifier = Modifier.padding(horizontal = 12.dp)
+                        )
+                    }
                     }
                 }
 

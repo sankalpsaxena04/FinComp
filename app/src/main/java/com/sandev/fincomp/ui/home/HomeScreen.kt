@@ -15,6 +15,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -122,19 +123,6 @@ fun HomeScreen(
                         titleContentColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
-            },
-            floatingActionButton = {
-                FloatingActionButton(
-                    onClick = onAddTransactionClick,
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.onGloballyPositioned { 
-                        fabPosition = it.positionInRoot()
-                        fabSize = it.size.toSize()
-                    }
-                ) {
-                    Icon(imageVector = Icons.Default.Add, contentDescription = "Add Transaction")
-                }
             }
         ) { paddingValues ->
             Column(
@@ -159,6 +147,27 @@ fun HomeScreen(
                 }
                 
                 Spacer(modifier = Modifier.height(16.dp))
+
+                Button(
+                    onClick = onAddTransactionClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .onGloballyPositioned {
+                            fabPosition = it.positionInRoot()
+                            fabSize = it.size.toSize()
+                        },
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Icon(imageVector = Icons.Default.Add, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Add Transaction", fontWeight = FontWeight.Bold)
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
                 
                 StreakWidget(
                     streak = state.streak,
@@ -178,7 +187,7 @@ fun HomeScreen(
                     }
                 )
                 
-                Spacer(modifier = Modifier.height(80.dp))
+                Spacer(modifier = Modifier.height(32.dp))
             }
         }
 

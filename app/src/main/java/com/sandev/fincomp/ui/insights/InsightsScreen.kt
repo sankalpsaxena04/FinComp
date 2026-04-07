@@ -1,6 +1,8 @@
 package com.sandev.fincomp.ui.insights
 
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,7 +33,7 @@ import java.util.Locale
 @Composable
 fun InsightsScreen(
     viewModel: InsightsViewModel,
-    onBackClick: () -> Unit,
+    onBackClick: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
@@ -79,14 +81,13 @@ fun InsightsScreen(
                         modifier = Modifier.weight(1f),
                         title = "Expenses",
                         amount = state.totalExpense,
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        isDark = true
                     )
                     SummaryCard(
                         modifier = Modifier.weight(1f),
                         title = "Income",
                         amount = state.totalIncome,
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                        contentColor = MaterialTheme.colorScheme.primary
+                        isDark = false
                     )
                 }
 
@@ -152,8 +153,9 @@ fun InsightsScreen(
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surface
                         ),
+                        shape = RoundedCornerShape(24.dp),
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             state.categoryTotals.forEach { (category, total) ->
@@ -180,28 +182,53 @@ fun SummaryCard(
     modifier: Modifier = Modifier,
     title: String,
     amount: Double,
-    containerColor: Color,
-    contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant
+    isDark: Boolean = false
 ) {
+    val isSystemDark = isSystemInDarkTheme()
+    val containerBrush = if (isDark) {
+        Brush.linearGradient(colors = listOf(Color(0xFF1A1A1A), Color(0xFF2D2D2D)))
+    } else {
+        Brush.linearGradient(
+            colors = if (isSystemDark) 
+                listOf(Color(0xFF252525), Color(0xFF1E1E1E))
+            else 
+                listOf(Color(0xFFFFFFFF), Color(0xFFF0F0F0))
+        )
+    }
+    
+    val contentColor = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
+
     Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = containerColor,
-            contentColor = contentColor
-        ),
-        shape = RoundedCornerShape(16.dp)
+        modifier = modifier
+            .then(
+                if (!isDark) Modifier.shadow(
+                    elevation = 8.dp,
+                    shape = RoundedCornerShape(24.dp),
+                    ambientColor = Color.Black.copy(alpha = 0.1f),
+                    spotColor = Color.Black.copy(alpha = 0.1f)
+                ) else Modifier
+            ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(24.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            0.5.dp, 
+            if (isDark) Color.White.copy(alpha = 0.1f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+        )
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelMedium,
-                color = contentColor.copy(alpha = 0.7f)
-            )
-            Text(
-                text = String.format(Locale.getDefault(), "₹%.0f", amount),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
+        Box(modifier = Modifier.background(containerBrush).padding(20.dp)) {
+            Column {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = contentColor.copy(alpha = 0.6f)
+                )
+                Text(
+                    text = String.format(Locale.getDefault(), "₹%.0f", amount),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = contentColor
+                )
+            }
         }
     }
 }
@@ -217,8 +244,8 @@ fun ComparisonCard(percentage: Double) {
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-        shape = RoundedCornerShape(16.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        shape = RoundedCornerShape(24.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
     ) {
         Row(
             modifier = Modifier

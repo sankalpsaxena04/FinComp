@@ -1,5 +1,6 @@
 package com.sandev.fincomp.ui.home.components
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -85,14 +86,10 @@ fun RecentTransactionsList(
                     visible = itemVisible.value,
                     enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInHorizontally()
                 ) {
-                    Column {
-                        TransactionItem(transaction = transaction)
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 8.dp),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant
-                        )
-                    }
+                    TransactionItem(
+                        transaction = transaction,
+                        showDivider = index != transactions.size - 1
+                    )
                 }
             }
         }
@@ -102,54 +99,70 @@ fun RecentTransactionsList(
 @Composable
 fun TransactionItem(
     transaction: Transaction,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showDivider: Boolean = false
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        val isExpense = transaction.type == TransactionType.EXPENSE
-        val icon = if (isExpense) Icons.AutoMirrored.Filled.CallMade else Icons.AutoMirrored.Filled.CallReceived
-        val statusColor = if (isExpense) Color(0xFFE57373) else Color(0xFF81C784)
-        
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            modifier = Modifier.size(44.dp)
+    val isDark = isSystemInDarkTheme()
+    
+    Column(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = statusColor,
-                modifier = Modifier
-                    .padding(10.dp)
-                    .size(20.dp)
+            val isExpense = transaction.type == TransactionType.EXPENSE
+            val icon = if (isExpense) Icons.AutoMirrored.Filled.CallMade else Icons.AutoMirrored.Filled.CallReceived
+            val statusColor = if (isExpense) Color(0xFFE57373) else Color(0xFF81C784)
+            
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = if (isDark) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.05f),
+                modifier = Modifier.size(48.dp),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp, 
+                    if (isDark) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.1f)
+                )
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = statusColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+            
+            Spacer(modifier = Modifier.width(16.dp))
+            
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = transaction.category,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = transaction.date.format(DateTimeFormatter.ofPattern("MMM dd, yyyy")),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                )
+            }
+            
+            Text(
+                text = String.format(Locale.getDefault(), "%s₹%.2f", if (isExpense) "-" else "+", transaction.amount),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = if (isExpense) MaterialTheme.colorScheme.onSurface else statusColor
             )
         }
-        
-        Spacer(modifier = Modifier.width(16.dp))
-        
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = transaction.category,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = transaction.date.format(DateTimeFormatter.ofPattern("MMM dd")),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+        if (showDivider) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 8.dp),
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
             )
         }
-        
-        Text(
-            text = String.format(Locale.getDefault(), "%s₹%.2f", if (isExpense) "-" else "+", transaction.amount),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = if (isExpense) MaterialTheme.colorScheme.onSurface else statusColor
-        )
     }
 }

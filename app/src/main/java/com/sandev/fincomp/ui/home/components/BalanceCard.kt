@@ -1,10 +1,16 @@
 package com.sandev.fincomp.ui.home.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.sandev.fincomp.ui.theme.AccentGradientEnd
+import com.sandev.fincomp.ui.theme.AccentGradientStart
+import com.sandev.fincomp.ui.theme.GlassWhite
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -18,48 +24,64 @@ fun BalanceCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier,
+        modifier = modifier
+            .shadow(
+                elevation = 16.dp,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+            ),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = Color.Transparent
         ),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(24.dp)
+        Box(
+            modifier = Modifier
+                .background(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            AccentGradientStart,
+                            AccentGradientEnd
+                        )
+                    )
+                )
+                .padding(24.dp)
         ) {
-            Text(
-                text = "Total Balance",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-            )
-            Text(
-            text = String.format(Locale.getDefault(), "₹%.2f", balance),
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-1).sp
-                ),
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                FinanceItem(
-                    label = "Income",
-                    amount = income,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
+            Column {
+                Text(
+                    text = "Total Balance",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Color.White.copy(alpha = 0.7f)
                 )
-                FinanceItem(
-                    label = "Expenses",
-                    amount = expenses,
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.weight(1f)
+                Text(
+                    text = String.format(Locale.getDefault(), "₹%.2f", balance),
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-1).sp
+                    ),
+                    color = Color.White
                 )
+                
+                Spacer(modifier = Modifier.height(32.dp))
+                
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    FinanceItem(
+                        label = "Income",
+                        amount = income,
+                        color = Color(0xFF81C784),
+                        modifier = Modifier.weight(1f)
+                    )
+                    FinanceItem(
+                        label = "Expenses",
+                        amount = expenses,
+                        color = Color(0xFFE57373),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
     }
@@ -76,11 +98,11 @@ fun FinanceItem(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+            color = Color.White.copy(alpha = 0.5f)
         )
         Text(
             text = String.format(Locale.getDefault(), "₹%.2f", amount),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
             color = color
         )
     }

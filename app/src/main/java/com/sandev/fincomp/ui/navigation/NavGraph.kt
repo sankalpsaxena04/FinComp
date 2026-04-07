@@ -17,17 +17,26 @@ import androidx.navigation.navArgument
 import com.sandev.fincomp.ui.home.HomeScreen
 import com.sandev.fincomp.ui.add_edit.AddEditScreen
 import com.sandev.fincomp.ui.add_edit.AddEditViewModel
+import com.sandev.fincomp.ui.auth.LoginScreen
+import com.sandev.fincomp.ui.auth.LoginViewModel
+import com.sandev.fincomp.ui.auth.SignupScreen
+import com.sandev.fincomp.ui.auth.SignupViewModel
 import com.sandev.fincomp.ui.home.HomeViewModel
 import com.sandev.fincomp.ui.transactions.TransactionsScreen
 import com.sandev.fincomp.ui.insights.InsightsScreen
 import com.sandev.fincomp.ui.insights.InsightsViewModel
+import com.sandev.fincomp.ui.profile.ProfileScreen
+import com.sandev.fincomp.ui.profile.ProfileViewModel
 import com.sandev.fincomp.ui.transactions.TransactionsViewModel
 
 @Composable
-fun NavGraph(navController: NavHostController) {
+fun NavGraph(
+    navController: NavHostController,
+    startDestination: String
+) {
     NavHost(
         navController = navController,
-        startDestination = Screen.Home.route,
+        startDestination = startDestination,
         enterTransition = {
             slideInHorizontally(
                 initialOffsetX = { it },
@@ -53,6 +62,30 @@ fun NavGraph(navController: NavHostController) {
             ) + fadeOut(animationSpec = spring(stiffness = Spring.StiffnessLow))
         }
     ) {
+        composable(route = Screen.Login.route) {
+            LoginScreen(
+                onLoginSuccess = {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                },
+                onNavigateToSignup = {
+                    navController.navigate(Screen.Signup.route)
+                }
+            )
+        }
+        composable(route = Screen.Signup.route) {
+            SignupScreen(
+                onSignupSuccess = {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(Screen.Signup.route) { inclusive = true }
+                    }
+                },
+                onNavigateToLogin = {
+                    navController.popBackStack()
+                }
+            )
+        }
         composable(route = Screen.Home.route) { backStackEntry ->
             val parentEntry = remember (backStackEntry){
                 navController.getBackStackEntry(Screen.Home.route)
@@ -87,14 +120,25 @@ fun NavGraph(navController: NavHostController) {
                 viewModel = viewModel
             )
         }
-        composable(route = Screen.Insights.route) { backStackEntry->
+        composable(route = Screen.Insights.route) { backStackEntry ->
             val parentEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(Screen.Home.route)
             }
             val viewModel: InsightsViewModel = hiltViewModel(parentEntry)
             InsightsScreen(
                 viewModel = viewModel,
-                onBackClick = { navController.popBackStack() }
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable(route = Screen.Profile.route) {
+            ProfileScreen(
+                onLogout = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
             )
         }
         composable(
@@ -105,11 +149,8 @@ fun NavGraph(navController: NavHostController) {
                     defaultValue = -1L
                 }
             )
-        ) { backStackEntry->
-            val parentEntry = remember(backStackEntry) {
-                navController.getBackStackEntry(Screen.Home.route)
-            }
-            val viewModel: AddEditViewModel = hiltViewModel(parentEntry)
+        ) {
+            val viewModel: AddEditViewModel = hiltViewModel()
             AddEditScreen(
                 onBackClick = {
                     navController.popBackStack()
